@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas Card</title>
+  <style>
+    :root {
+      --bg: #0b2b22;
+      --bg-top: #144839;
+      --card: #8f1d24;
+      --card-top: #a6242c;
+      --gold: #f4c96b;
+      --cream: #fff6e5;
+      --btn-text: #1f1607;
+    }
+
+    body[data-theme="midnight"] {
+      --bg: #0b1628;
+      --bg-top: #172e52;
+      --card: #122645;
+      --card-top: #1e3a66;
+      --gold: #a8d8ff;
+      --cream: #f0f6ff;
+      --btn-text: #071324;
+    }
+
+    body[data-theme="forest"] {
+      --bg: #071c15;
+      --bg-top: #11382b;
+      --card: #184a39;
+      --card-top: #23614c;
+      --gold: #f0d28b;
+      --cream: #f7f9f2;
+      --btn-text: #0b2119;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg));
+      color: var(--cream);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 16px 80px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease;
+    }
+
+    .snow-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      background: rgba(10, 26, 22, 0.72);
+      color: var(--gold);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .snow-toggle:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.85;
+      animation: fall linear infinite;
+    }
+    body.snow-paused .flake {
+      animation-play-state: paused;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) translateX(24px); }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(165deg, var(--card-top), var(--card));
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 58px 28px 36px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: background 0.35s ease, border-color 0.35s ease;
+    }
+    .lights {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite alternate;
+    }
+    .bulb:nth-child(4n+1) { background: #ffd166; color: #ffd166; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #6ef3d6; color: #6ef3d6; animation-delay: 0.35s; }
+    .bulb:nth-child(4n+3) { background: #ff9f1c; color: #ff9f1c; animation-delay: 0.7s; }
+    .bulb:nth-child(4n+4) { background: #ffffff; color: #ffffff; animation-delay: 1.05s; }
+    @keyframes blink {
+      0% { opacity: 0.35; transform: scale(0.92); box-shadow: 0 0 2px currentColor; }
+      100% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 12px currentColor; }
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      opacity: 0.9;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      color: var(--cream);
+      margin-bottom: 14px;
+    }
+    .name {
+      display: block;
+      color: var(--gold);
+      font-size: 40px;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .message {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--cream);
+      opacity: 0.92;
+      margin: 18px 0 26px;
+      white-space: pre-line;
+      min-height: 10px;
+    }
+    .footer-note {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .customize-wrap {
+      display: none;
+      position: relative;
+      z-index: 1;
+      margin-top: 18px;
+    }
+    body.view-only .controls {
+      display: none;
+    }
+    body.view-only .customize-wrap {
+      display: block;
+    }
+    .btn-outline {
+      cursor: pointer;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(10, 26, 22, 0.72);
+      color: var(--gold);
+      transition: background 0.2s ease;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .controls {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 410px;
+      margin-top: 18px;
+      background: rgba(10, 26, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      backdrop-filter: blur(6px);
+    }
+    label { font-size: 12px; color: var(--gold); font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    select option {
+      background: #10241e;
+      color: #fff;
+    }
+    .row { display: flex; gap: 10px; margin-top: 4px; }
+    .btn-primary {
+      flex: 1;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      background: var(--gold);
+      color: var(--btn-text);
+      transition: opacity 0.2s ease;
+    }
+    .btn-secondary {
+      flex: 1;
+      cursor: pointer;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      background: transparent;
+      color: var(--gold);
+      transition: background 0.2s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); }
+    .status {
+      font-size: 12px;
+      color: #9ef0c7;
+      min-height: 16px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <button id="snowToggle" class="snow-toggle" type="button">Pause Snow</button>
+  <div class="snow" id="snow"></div>
+
+  <main class="card">
+    <div class="lights" aria-hidden="true">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+    <div class="badge" id="cardBadge">Season's Greetings</div>
+    <h1>Merry Christmas,<span class="name" id="cardName">Emma</span></h1>
+    <p class="message" id="cardMessage">Have a magical Christmas filled with warmth, joy, and bright moments.</p>
+    <div class="footer-note" id="cardFrom">With Love</div>
+  </main>
+
+  <div class="customize-wrap">
+    <button id="customizeBtn" class="btn-outline" type="button">Customize this card</button>
+  </div>
+
+  <section class="controls">
+    <label for="themeSelect">Card Theme</label>
+    <select id="themeSelect">
+      <option value="crimson">Classic Crimson & Gold</option>
+      <option value="midnight">Winter Midnight Blue & Silver</option>
+      <option value="forest">Cozy Forest Green & Cream</option>
+    </select>
+
+    <label for="badgeInput">Greeting Badge</label>
+    <input id="badgeInput" type="text" placeholder="e.g. Season's Greetings" />
+
+    <label for="nameInput">Recipient Name</label>
+    <input id="nameInput" type="text" placeholder="e.g. Emma" />
+
+    <label for="msgInput">Message</label>
+    <textarea id="msgInput" rows="2" placeholder="Write your Christmas message..."></textarea>
+
+    <label for="fromInput">From (Sender Name)</label>
+    <input id="fromInput" type="text" placeholder="e.g. With Love" />
+
+    <div class="row">
+      <button id="copyEditBtn" class="btn-secondary" type="button">Copy Editable Link</button>
+      <button id="copyViewBtn" class="btn-primary" type="button">Copy View-Only Link</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const badgeEl = document.getElementById("cardBadge");
+    const nameEl = document.getElementById("cardName");
+    const msgEl = document.getElementById("cardMessage");
+    const fromEl = document.getElementById("cardFrom");
+
+    const themeSelect = document.getElementById("themeSelect");
+    const badgeInput = document.getElementById("badgeInput");
+    const nameInput = document.getElementById("nameInput");
+    const msgInput = document.getElementById("msgInput");
+    const fromInput = document.getElementById("fromInput");
+
+    const copyEditBtn = document.getElementById("copyEditBtn");
+    const copyViewBtn = document.getElementById("copyViewBtn");
+    const customizeBtn = document.getElementById("customizeBtn");
+    const snowToggle = document.getElementById("snowToggle");
+    const statusEl = document.getElementById("status");
+
+    const initialTheme = params.get("theme") || "crimson";
+    const initialBadge = params.has("badge") ? params.get("badge") : "Season's Greetings";
+    const initialName = params.has("name") ? params.get("name") : "Emma";
+    const initialMsg = params.has("msg") ? params.get("msg") : "Have a magical Christmas filled with warmth, joy, and bright moments.";
+    const initialFrom = params.has("from") ? params.get("from") : "With Love";
+
+    themeSelect.value = ["crimson", "midnight", "forest"].includes(initialTheme) ? initialTheme : "crimson";
+    badgeInput.value = initialBadge;
+    nameInput.value = initialName;
+    msgInput.value = initialMsg;
+    fromInput.value = initialFrom;
+
+    function applyTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+    }
+
+    function updatePreview() {
+      applyTheme(themeSelect.value);
+      badgeEl.textContent = badgeInput.value.trim() || "Season's Greetings";
+      nameEl.textContent = nameInput.value.trim() || "Emma";
+      msgEl.textContent = msgInput.value;
+      fromEl.textContent = fromInput.value.trim() || "With Love";
+    }
+
+    updatePreview();
+
+    if (params.get("view") === "1") {
+      document.body.classList.add("view-only");
+    }
+
+    customizeBtn.addEventListener("click", () => {
+      document.body.classList.remove("view-only");
+    });
+
+    themeSelect.addEventListener("change", updatePreview);
+    badgeInput.addEventListener("input", updatePreview);
+    nameInput.addEventListener("input", updatePreview);
+    msgInput.addEventListener("input", updatePreview);
+    fromInput.addEventListener("input", updatePreview);
+
+    function buildShareUrl(viewOnly) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("theme", themeSelect.value);
+      url.searchParams.set("badge", badgeInput.value.trim());
+      url.searchParams.set("name", nameInput.value.trim() || "Emma");
+      url.searchParams.set("msg", msgInput.value);
+      url.searchParams.set("from", fromInput.value.trim());
+      if (viewOnly) {
+        url.searchParams.set("view", "1");
+      }
+      return url.toString();
+    }
+
+    async function copyLink(viewOnly) {
+      const link = buildShareUrl(viewOnly);
+      try {
+        await navigator.clipboard.writeText(link);
+        statusEl.textContent = viewOnly ? "View-only link copied!" : "Editable link copied!";
+      } catch {
+        statusEl.textContent = link;
+      }
+    }
+
+    copyEditBtn.addEventListener("click", () => copyLink(false));
+    copyViewBtn.addEventListener("click", () => copyLink(true));
+
+    snowToggle.addEventListener("click", () => {
+      const paused = document.body.classList.toggle("snow-paused");
+      snowToggle.textContent = paused ? "Resume Snow" : "Pause Snow";
+    });
+
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 45; i++) {
+      const flake = document.createElement("span");
+      flake.className = "flake";
+      const size = 3 + Math.random() * 5;
+      flake.style.width = size + "px";
+      flake.style.height = size + "px";
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.animationDuration = (6 + Math.random() * 8) + "s";
+      flake.style.animationDelay = (-Math.random() * 10) + "s";
+      snow.appendChild(flake);
+    }
+  </script>
+</body>
+</html>
